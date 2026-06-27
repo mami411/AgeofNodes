@@ -1,0 +1,16 @@
+# secrets
+.env
+
+# build artifacts
+out/
+cache/
+dist/
+node_modules/
+
+# Foundry deps (restored via `forge install`)
+contracts/lib/
+
+# Claude Code internal
+.claude/
+.agents/
+skills-lock.json

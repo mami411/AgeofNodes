@@ -1,0 +1,517 @@
+/* ─────────────────────────────────────────────────────────────
+   Age of Nodes — Conquest Map Theme
+   Military dark / aged gold / parchment. No magic.
+───────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #080b05;
+  color: #d4cfac;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+a { color: #c9a433; text-decoration: none; }
+a:hover { text-decoration: underline; color: #e4c860; }
+
+/* ── APP SHELL ── */
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ── HEADER ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 22px;
+  background: #060908;
+  border-bottom: 2px solid #2a3520;
+  box-shadow: 0 2px 0 rgba(201,164,51,0.12), 0 3px 12px rgba(0,0,0,0.6);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.header-left { display: flex; align-items: center; gap: 16px; }
+.title {
+  font-size: 22px;
+  font-weight: 900;
+  color: #c9a433;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-shadow: 0 0 28px rgba(201,164,51,0.45), 0 2px 4px rgba(0,0,0,0.9);
+}
+.tagline {
+  font-size: 11px;
+  color: #5a5838;
+  margin-top: 1px;
+  max-width: 480px;
+  letter-spacing: 0.02em;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.balance-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #111508;
+  border: 1px solid #3a4828;
+  border-radius: 3px;
+  padding: 4px 12px;
+  font-size: 13px;
+  color: #c9a433;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.balance-icon { font-size: 14px; }
+.territory-count { color: #7a7348; font-weight: 400; font-size: 12px; }
+
+/* ── BANNERS ── */
+.banner {
+  padding: 9px 20px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid transparent;
+}
+.banner-warn    { background: #1a1000; border-color: #6b3a0a; color: #f0d070; }
+.banner-info    { background: #080e1a; border-color: #1a3a6b; color: #7ab8e0; }
+.banner-success { background: #080f06; border-color: #1a5c20; color: #78d878; }
+.tx-success { color: #78d878; font-size: 12px; }
+
+/* ── MAIN LAYOUT ── */
+.main {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── OCEAN MAP BACKGROUND ── */
+.map-section {
+  padding: 20px 24px;
+  border-right: 1px solid #0d1e38;
+  overflow-y: auto;
+  /* Step 1: ocean background */
+  background-color: #060d1c;
+  background-image:
+    /* subtle horizontal swell bands */
+    repeating-linear-gradient(
+      180deg,
+      transparent           0px,
+      transparent          20px,
+      rgba(8,22,52,0.20)   20px,
+      rgba(8,22,52,0.20)   22px
+    ),
+    /* depth glow from center */
+    radial-gradient(ellipse at 50% 45%, rgba(12,40,96,0.24) 0%, transparent 68%);
+  /* Step 2: flex column → center children */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 6px;
+  /* Step 2: full width up to map width when parent is centered */
+  width: 100%;
+  max-width: 540px;
+}
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #6a6440;
+}
+.section-meta {
+  font-size: 11px;
+  color: #383822;
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  max-height: calc(100vh - 56px);
+  border-left: 1px solid #0d1e38;  /* ocean-side boundary */
+  background: #080b06;
+}
+
+/* ── MAP GRID ── */
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;           /* gap=0 → unified-domain borders collapse seamlessly */
+  max-width: 520px;
+  margin: 0 auto;   /* Step 2: center grid within its flex parent */
+}
+
+/* Territory cell — island tiles on the ocean */
+.territory-cell {
+  aspect-ratio: 1;
+  /* Shape handled by clip-path (cellClipPath in MapGrid.tsx) — border-radius reset */
+  border-radius: 0;
+  border: 2px solid #1e2618;
+  cursor: pointer;
+  padding: 8px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: transform 0.1s, filter 0.15s, z-index 0s;
+  color: #c8c4a0;
+  position: relative;
+  text-align: center;
+  /* Inner depth gradient — terrain feel */
+  background-image:
+    linear-gradient(155deg, rgba(255,255,255,0.05) 0%, transparent 50%),
+    linear-gradient(335deg, rgba(0,0,0,0.3) 0%, transparent 50%);
+}
+/* box-shadow is clipped by clip-path — use filter:drop-shadow for visible glows */
+.territory-cell:hover {
+  transform: scale(1.08);
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.8)) drop-shadow(0 0 6px rgba(201,164,51,0.18));
+  z-index: 2;
+}
+.territory-cell.selected {
+  border-color: #c9a433 !important;
+  z-index: 3;
+  /* selection glow is applied via inline filter:drop-shadow in MapGrid.tsx */
+}
+.territory-cell.crisis {
+  animation: crisis-glow 1.4s ease-in-out infinite alternate;
+}
+@keyframes crisis-glow {
+  from { filter: drop-shadow(0 0 0px rgba(200,130,0,0)); }
+  to   { filter: drop-shadow(0 0 10px rgba(200,130,0,0.7)); }
+}
+
+/* Cell content */
+.crisis-dot {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 10px;
+  color: #f0b020;
+  line-height: 1;
+}
+.cell-id {
+  font-size: 10px;
+  color: #444830;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  align-self: flex-start;
+}
+.cell-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 2px;
+  padding: 1px 5px;
+  text-transform: uppercase;
+}
+.tag-neutral { background: #111509; color: #545a38; border: 1px solid #1e2618; }
+.tag-mine    { background: #1e1800; color: #c9a433; border: 1px solid #7a6018; }
+.tag-enemy   { background: #130808; color: #b84040; border: 1px solid #5c1a1a; }
+
+.cell-stats {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+.cell-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: #a09870;
+  font-variant-numeric: tabular-nums;
+}
+.stat-icon {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+/* ── LEGEND ── */
+.map-legend {
+  display: flex;
+  gap: 14px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #5a5838;
+}
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  border: 2px solid;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.map-hint {
+  font-size: 11px;
+  color: #383c24;
+  margin-top: 10px;
+}
+
+/* ── LOADING ── */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4a6080;   /* ocean-tinted loading text */
+  font-size: 13px;
+  padding: 20px 0;
+}
+.loading-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #c9a433;
+  animation: pulse 1s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+
+/* ── ACTION BAR (Command Scroll) ── */
+.action-bar {
+  padding: 16px;
+  border-bottom: 1px solid #1e2618;
+}
+.empty-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  text-align: center;
+  gap: 8px;
+  min-height: 180px;
+}
+.placeholder-icon { font-size: 32px; opacity: 0.2; }
+.placeholder { color: #3a3c28; font-size: 13px; }
+
+.action-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.action-title { font-size: 15px; font-weight: 700; color: #d4cfac; }
+
+/* Ownership badges */
+.owner-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  border-radius: 2px;
+  padding: 3px 10px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.badge-mine    { background: #1e1800; color: #c9a433; border: 1px solid #7a6018; }
+.badge-neutral { background: #111509; color: #5a5c3c; border: 1px solid #252e18; }
+.badge-enemy   { background: #130808; color: #b84040; border: 1px solid #5c1a1a; }
+
+/* Stats grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.stat-block {
+  background: #0c1009;
+  border: 1px solid #1e2618;
+  border-radius: 4px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.stat-label { font-size: 10px; color: #585a3a; text-transform: uppercase; letter-spacing: 0.07em; }
+.stat-big   { font-size: 17px; font-weight: 700; color: #d4cfac; line-height: 1.2; }
+.stat-sub   { font-size: 10px; color: #383c24; }
+
+/* Action sections */
+.action-section { display: flex; flex-direction: column; gap: 8px; }
+.action-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #6a6440;
+  margin-bottom: 2px;
+}
+.action-hint { font-size: 11px; color: #3a3c28; line-height: 1.4; }
+
+/* Invest row */
+.invest-row { display: flex; flex-direction: column; gap: 6px; }
+.invest-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.invest-label { font-size: 11px; color: #6a6440; white-space: nowrap; }
+.invest-arrow { color: #4a4c32; font-size: 14px; }
+.invest-result { font-size: 12px; color: #c9a433; font-weight: 600; white-space: nowrap; }
+
+/* Attack row */
+.attack-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.attack-from, .attack-force { display: flex; flex-direction: column; gap: 4px; }
+
+/* Crisis */
+.crisis-banner {
+  background: #1a1200;
+  border: 1px solid #7a4010;
+  border-radius: 3px;
+  padding: 7px 10px;
+  color: #f0d070;
+  font-size: 12px;
+}
+.crisis-choices { display: flex; flex-direction: column; gap: 5px; }
+.crisis-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  padding: 7px 9px;
+  border-radius: 3px;
+  border: 1px solid #252e18;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: border-color 0.12s;
+}
+.crisis-option:hover { border-color: #6a6440; }
+.crisis-option.active { border-color: #c9a433; background: #1a1600; }
+.crisis-option input { margin-top: 3px; flex-shrink: 0; }
+.crisis-option div { display: flex; flex-direction: column; gap: 1px; }
+.crisis-cost { font-size: 11px; color: #b84040; }
+.crisis-gain { font-size: 11px; color: #78c878; }
+
+/* TX status */
+.tx-status {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 3px;
+  font-size: 12px;
+  background: #0c1009;
+  border: 1px solid #1e2618;
+  line-height: 1.5;
+}
+.tx-status.pending { color: #f0d070; border-color: #6b3a0a; }
+.tx-status.success { color: #78d878; border-color: #1a5c20; }
+.tx-status a { color: #78d878; }
+
+/* ── WAR CHRONICLE ── */
+.story-feed {
+  padding: 14px 16px;
+  flex: 1;
+  overflow-y: auto;
+}
+.story-feed .section-title { margin-bottom: 10px; }
+.story-list { display: flex; flex-direction: column; gap: 7px; }
+.story-item {
+  background: #0c1009;
+  border-left: 3px solid #2a3520;
+  border-radius: 0 3px 3px 0;
+  padding: 7px 10px;
+}
+.story-type {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 3px;
+}
+.story-text {
+  font-size: 12px;
+  color: #a09870;
+  line-height: 1.45;
+  margin-bottom: 4px;
+}
+.story-time { font-size: 10px; color: #383822; }
+.story-error {
+  font-size: 12px;
+  color: #b84040;
+  background: #100606;
+  border: 1px solid #5c1a1a;
+  border-radius: 3px;
+  padding: 8px 10px;
+}
+.story-error code { font-size: 11px; }
+.story-empty { font-size: 12px; color: #383822; }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 7px 14px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.12s, opacity 0.12s;
+  white-space: nowrap;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+.btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.btn-full { width: 100%; text-align: center; }
+.btn-sm   { padding: 4px 10px; font-size: 12px; }
+
+/* Primary: Claim/collect — forest green */
+.btn-primary  { background: #233812; color: #a8d070; border-color: #344f1a; }
+.btn-primary:hover:not(:disabled)  { background: #2e4a18; }
+/* Secondary: Invest/reinforce — gold-amber */
+.btn-secondary { background: #1e1800; color: #c9a433; border-color: #5a4010; }
+.btn-secondary:hover:not(:disabled) { background: #2a2200; }
+/* Danger: Attack — crimson */
+.btn-danger   { background: #250a0a; color: #e08080; border-color: #6b1a1a; }
+.btn-danger:hover:not(:disabled)   { background: #380c0c; }
+/* Warn: Crisis resolve — amber */
+.btn-warn     { background: #281600; color: #f0d070; border-color: #7a4010; }
+.btn-warn:hover:not(:disabled)     { background: #3a2000; }
+.btn-link     { background: none; border: none; color: #c9a433; cursor: pointer; font-size: 12px; padding: 0; text-decoration: underline; }
+
+/* ── INPUTS ── */
+.input-sm {
+  background: #0c1009;
+  border: 1px solid #252e18;
+  border-radius: 3px;
+  color: #d4cfac;
+  padding: 5px 8px;
+  font-size: 12px;
+  width: 80px;
+  outline: none;
+}
+.input-sm:focus { border-color: #c9a433; }
+select.input-sm { width: 160px; }
+
+.divider { border: none; border-top: 1px solid #1e2618; margin: 12px 0; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 800px) {
+  .main { grid-template-columns: 1fr; }
+  .sidebar { max-height: none; border-left: none; border-top: 1px solid #1e2618; }
+  .map-grid { max-width: 100%; }
+}
